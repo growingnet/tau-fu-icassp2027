@@ -1,0 +1,12 @@
+.pytest_cache/
+.ruff_cache/
+.uv-cache/
+.venv/
+.cache/
+.matplotlib-cache/
+__pycache__/
+*.py[cod]
+results/
+outputs/
+wandb/
+figures/generated/

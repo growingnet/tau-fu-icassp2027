@@ -1,0 +1,64 @@
+[project]
+name = "tau-fu"
+version = "0.1.0"
+description = "Controlled experiments for Transformer attention rank growth."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.0",
+    "wandb>=0.29.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.20,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.15.20",
+    "ty>=0.0.55",
+]
+vision = [
+    "torch>=2.6",
+    "torchvision>=0.21",
+]
+
+# PyPI torch 2.13+cu130 SIGSEGVs on import on some Linux GPU clusters
+# (NCCL/cuFile/NVSHMEM constructors). The cluster's working stack is CUDA 12.4,
+# matching the existing conda env. macOS keeps the default PyPI wheels.
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu124", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu124", marker = "sys_platform == 'linux'" },
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ANN"]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_vit.py" = ["E402"]
+"tests/test_vit_growth.py" = ["E402"]
+"tests/test_vit_experiments.py" = ["E402"]
+"tests/test_vision_data.py" = ["E402"]
+"tests/test_gpu_solvers.py" = ["E402"]
+"tests/test_gpu_pilot.py" = ["E402"]
+"tests/test_gpu_teacher_recovery.py" = ["E402"]
+"tests/test_vit_checkpoint_truncation.py" = ["E402"]
